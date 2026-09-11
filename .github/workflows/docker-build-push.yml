@@ -9,6 +9,29 @@ on:
       - main
 
 jobs:
+  test:
+    name: Test Backend
+    runs-on: ubuntu-latest
+      steps:
+        - name: Checkout repository
+          uses: actions/checkout@v4
+
+        - name: Set up Node.js
+          uses: actions/setup-node@v4
+          with:
+            node-version: 22
+            cache: npm
+            cache-dependency-path: backend/package-lock.json
+
+        - name: Install backend dependencies
+          working-directory: backend
+          run: npm ci
+
+        - name: Run backend tests
+          working-directory: backend
+          run: npm test
+
+
   build-and-push:
     runs-on: ubuntu-latest
 
@@ -25,13 +48,13 @@ jobs:
       - name: Build and Push Backend
         uses: docker/build-push-action@v7
         with:
-          context: ./three-tier-task-manager/backend
+          context: ./backend
           push: true
           tags: tessyokoloani/three-tier-backend:latest
 
       - name: Build and Push Frontend
         uses: docker/build-push-action@v7
         with:
-          context: ./three-tier-task-manager/frontend
+          context: ./frontend
           push: true
           tags: tessyokoloani/three-tier-frontend:latest
